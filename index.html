@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rejection Chaser</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: punchy, upbeat, a coach in your pocket
+   IDEA: a tally sheet of 1000 marks, each "no" fills one
+   PICTURE: the giant count over a 1000-dot grid that turns red as you go
+   COLOUR and TYPE: white or near-black ground, ink, one stamp red; Archivo 900 for numbers, Archivo for text
+   LAYOUT: single phone column, count on top, button in thumb reach, small History link at the foot */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121011);--ink:light-dark(#151314,#f5efed);--mute:light-dark(#6f6869,#a79d9e);--red:light-dark(#e3311d,#ff4b35);--blush:light-dark(#fde8e4,#2c1a18);--line:light-dark(#ece6e5,#2a2425);--dot:light-dark(#ece7e6,#2a2526)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.app{max-width:520px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 18px 32px;min-height:100vh;display:flex;flex-direction:column}
+.view{display:flex;flex-direction:column;flex:1}
+.view[hidden]{display:none}
+.brand{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:700;font-size:15px}
+.brand span{color:var(--mute);font-weight:500;font-size:13px}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px 0}
+.round{appearance:none;border:0;border-radius:50%;width:min(68vw,260px);aspect-ratio:1;background:var(--red);color:#fff;font:900 clamp(28px,8vw,36px)/1 Archivo,sans-serif;letter-spacing:-.01em;cursor:pointer;box-shadow:0 0 0 12px var(--blush),0 14px 34px -10px light-dark(rgba(227,49,29,.55),rgba(0,0,0,.6));transition:transform .12s}
+.round:active{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){.round{transition:none}}
+.tally{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.tally b{color:var(--ink);font-weight:700}
+.spacer{flex:1;min-height:28px}
+.btn{appearance:none;border:0;border-radius:18px;min-height:64px;padding:16px 20px;width:100%;font:900 22px/1 Archivo,sans-serif;background:var(--red);color:#fff;cursor:pointer;letter-spacing:-.01em}
+.btn:active{transform:scale(.985)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);font-size:17px;min-height:52px;font-weight:700}
+.link{appearance:none;background:none;border:0;color:var(--mute);font:500 13px Archivo,sans-serif;text-decoration:underline;text-underline-offset:3px;padding:12px;min-height:44px;cursor:pointer;align-self:center}
+.link.red{color:var(--red)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+h1{font-weight:900;font-size:36px;line-height:1.05;letter-spacing:-.02em;margin:20px 0 22px;text-wrap:balance}
+label{display:block;font-weight:700;font-size:14px;margin:0 0 6px}
+input,textarea{width:100%;font:16px/1.4 Archivo,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:13px 14px;min-height:50px}
+textarea{resize:vertical;min-height:96px}
+.field{margin-bottom:18px}
+.hint{font-size:13px;color:var(--mute);margin-top:6px;text-align:right}
+.stack{display:grid;gap:10px}
+.back{appearance:none;border:0;background:none;color:var(--ink);font:700 15px Archivo,sans-serif;padding:10px 0;min-height:44px;cursor:pointer;align-self:flex-start}
+.logged{font-weight:900;color:var(--red);font-size:15px;margin-top:22px}
+.mile{margin-top:10px;padding:14px 16px;border-radius:16px;background:var(--red);color:#fff;font-weight:900;font-size:20px;line-height:1.2}
+.quote{font-weight:700;font-size:clamp(26px,7.4vw,34px);line-height:1.18;letter-spacing:-.015em;margin:26px 0 8px;white-space:pre-line;text-wrap:pretty}
+.quote::before{content:"\201C";display:block;font-weight:900;font-size:72px;line-height:.6;color:var(--red);margin-bottom:6px}
+.addq{border-top:2px solid var(--line);padding-top:14px;margin-top:8px}
+.month{display:flex;justify-content:space-between;align-items:baseline;font-weight:900;font-size:18px;margin:26px 0 6px}
+.month span{font-weight:500;font-size:13px;color:var(--mute)}
+.item{appearance:none;display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:13px 2px;color:var(--ink);font:16px/1.4 Archivo,sans-serif;cursor:pointer;min-height:48px}
+.item b{font-weight:700;font-size:14px;color:var(--mute);white-space:nowrap;padding-top:1px}
+.item em{font-style:normal;color:var(--mute)}
+.empty{color:var(--mute);margin-top:30px}
+.note{font-size:12px;color:var(--mute);text-align:center;min-height:16px}
+.danger{color:var(--red)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:500;max-width:90vw}
+.toast[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section class="view" id="home">
+  <div class="brand">Rejection Chaser</div>
+  <div class="center">
+    <button class="round" id="go">Rejected</button>
+    <div class="tally"><b id="count">0</b> / 1000</div>
+  </div>
+  <button class="link" id="toHist">History</button>
+  <div class="note" id="note"></div>
+</section>
+
+<section class="view" id="log" hidden>
+  <button class="back" data-go="home">&larr; Back</button>
+  <h1>Log a no</h1>
+  <form id="logForm">
+    <div class="field"><label for="lDate">Date</label><input type="date" id="lDate" required></div>
+    <div class="field"><label for="lNote">What happened?</label><input type="text" id="lNote" maxlength="140" placeholder="Pitched to a fund, they passed" autocomplete="off"><div class="hint">One line is enough</div></div>
+    <button class="btn" type="submit">Save</button>
+  </form>
+</section>
+
+<section class="view" id="quoteV" hidden>
+  <div class="logged" id="logged">No #1 logged</div>
+  <div class="mile" id="mile" hidden></div>
+  <div class="quote" id="quote"></div>
+  <div class="spacer"></div>
+  <button class="btn" data-go="home">Back to chasing</button>
+  <button class="link" id="addQBtn">Add your own quote</button>
+  <form class="addq" id="addQ" hidden>
+    <div class="field"><label for="qText">Your quote</label><textarea id="qText" maxlength="400" required></textarea></div>
+    <div class="stack"><button class="btn ghost" type="submit">Save quote</button></div>
+  </form>
+</section>
+
+<section class="view" id="hist" hidden>
+  <button class="back" data-go="home">&larr; Back</button>
+  <h1 id="histTitle">History</h1>
+  <div id="list"></div>
+</section>
+
+<section class="view" id="edit" hidden>
+  <button class="back" data-go="hist">&larr; History</button>
+  <h1>Edit rejection</h1>
+  <form id="editForm">
+    <div class="field"><label for="eDate">Date</label><input type="date" id="eDate" required></div>
+    <div class="field"><label for="eNote">What happened?</label><input type="text" id="eNote" maxlength="140" autocomplete="off"></div>
+    <div class="stack"><button class="btn" type="submit">Save changes</button><button class="link red" type="button" id="del">Delete this rejection</button></div>
+  </form>
+</section>
+
+</div>
+<div class="toast" id="toast" hidden></div>
+<script>
+{
+const GOAL=1000,DAY=864e5,START=new Date(2026,10,28),END=new Date(2027,11,31);
+const BUILT=[
+"You can beat 99% of people if you can master the shame of rejection, the boredom of repetition, and the pain of feedback.",
+"Rejections and hard times are the reason you're stronger!\nAccept rejection.\nDon't beg.\nNever chase.\nKnow your worth.\nChoose yourself.",
+"When rejection comes, don't assume something is wrong with you. Play the detective, look at what happened from an impartial seat, and turn it into a lesson.",
+"Every time you avoid discomfort, you're reinforcing the belief that you can't handle it.",
+"You were not rejected, you were redirected. Be careful of the story you choose.",
+"If you knew you were 1000 rejections away from your dream, think how excited you would be every time someone told you no.",
+"You're only rejected by the things that aren't meant for you.",
+"A girl tried to get rejected 1000 times in 2025 and ended up cast in plays, winning pageants, landing paid brand deals and appearing in commercials. Chase rejection to the point of accidental success."
+];
+const MILES={1:"Your first no. The chase is on.",10:"10 no's. You're officially chasing.",25:"25 no's down.",50:"50 no's. Halfway to 100.",100:"100 no's. Triple digits.",250:"250 no's. A quarter of the way.",500:"500 no's. Halfway there.",750:"750 no's. The home stretch.",1000:"1000 no's. You did it."};
+const $=id=>document.getElementById(id);
+let rejs=[],custom=[],store=null,editing=null,lastQ=-1,delArm=false,timer=0;
+
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const midnight=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const sortR=()=>rejs.sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.createdAt||0)-(a.createdAt||0));
+
+function loadLocal(){try{const o=JSON.parse(localStorage.getItem('rc')||'{}');rejs=Array.isArray(o.r)?o.r:[];custom=Array.isArray(o.q)?o.q:[]}catch(e){}}
+function saveLocal(){try{localStorage.setItem('rc',JSON.stringify({r:rejs,q:custom}))}catch(e){}}
+function note(t){$('note').textContent=t}
+function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
+
+function renderHome(){$('count').textContent=rejs.length}
+
+function renderHist(){
+  const list=$('list');list.textContent='';
+  $('histTitle').textContent='History ('+rejs.length+')';
+  if(!rejs.length){const p=document.createElement('p');p.className='empty';p.textContent='Nothing logged yet. Go get your first no.';list.append(p);return}
+  const groups=new Map();
+  for(const r of rejs){const k=String(r.date).slice(0,7);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)}
+  for(const[k,items]of groups){
+    const h=document.createElement('div');h.className='month';
+    h.textContent=parse(k+'-01').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+    const c=document.createElement('span');c.textContent=items.length+(items.length===1?' no':" no's");h.append(c);list.append(h);
+    for(const r of items){
+      const b=document.createElement('button');b.className='item';b.type='button';
+      const d=document.createElement('b');d.textContent=parse(r.date).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+      const s=document.createElement(r.note?'span':'em');s.textContent=r.note||'No note';
+      b.append(d,s);b.addEventListener('click',()=>openEdit(r));list.append(b);
+    }
+  }
+}
+function renderAll(){renderHome();if(!$('hist').hidden)renderHist()}
+
+function show(v){for(const s of document.querySelectorAll('.view'))s.hidden=s.id!==v;window.scrollTo(0,0);if(v==='hist')renderHist()}
+for(const b of document.querySelectorAll('[data-go]'))b.addEventListener('click',()=>show(b.dataset.go));
+$('toHist').addEventListener('click',()=>show('hist'));
+$('go').addEventListener('click',()=>{$('lDate').value=iso(new Date());$('lNote').value='';show('log');$('lNote').focus()});
+
+function showQuote(n){
+  const pool=BUILT.concat(custom);let i;
+  do{i=Math.floor(Math.random()*pool.length)}while(pool.length>1&&i===lastQ);
+  lastQ=i;
+  $('logged').textContent='No #'+n+' logged';
+  $('mile').hidden=!MILES[n];$('mile').textContent=MILES[n]||'';
+  $('quote').textContent=pool[i];
+  $('addQ').hidden=true;$('addQBtn').hidden=false;
+  show('quoteV');
+}
+
+$('logForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const r={date:$('lDate').value||iso(new Date()),note:$('lNote').value.trim(),createdAt:Date.now()};
+  if(store){
+    const ref=store.col.doc();rejs.push({id:ref.id,...r});sortR();renderAll();showQuote(rejs.length);
+    try{await ref.set(r)}catch(err){toast('Could not save. Check your connection.')}
+  }else{r.id='l'+r.createdAt;rejs.push(r);sortR();saveLocal();renderAll();showQuote(rejs.length)}
+});
+
+$('addQBtn').addEventListener('click',()=>{$('addQ').hidden=false;$('addQBtn').hidden=true;$('qText').value='';$('qText').focus()});
+$('addQ').addEventListener('submit',async e=>{
+  e.preventDefault();const t=$('qText').value.trim();if(!t)return;
+  custom=custom.concat(t);$('addQ').hidden=true;$('addQBtn').hidden=false;toast('Quote added to your library');
+  if(store){try{await store.main.set({quotes:custom})}catch(err){toast('Could not save the quote.')}}else saveLocal();
+});
+
+function openEdit(r){editing=r;delArm=false;$('del').textContent='Delete this rejection';$('eDate').value=r.date;$('eNote').value=r.note||'';show('edit')}
+$('editForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!editing)return;
+  const upd={date:$('eDate').value||editing.date,note:$('eNote').value.trim(),createdAt:editing.createdAt||Date.now()};
+  Object.assign(editing,upd);sortR();renderAll();show('hist');toast('Saved');
+  if(store){try{await store.col.doc(editing.id).set(upd)}catch(err){toast('Could not save. Check your connection.')}}else saveLocal();
+});
+$('del').addEventListener('click',async()=>{
+  if(!editing)return;
+  if(!delArm){delArm=true;$('del').textContent='Tap again to delete for good';return}
+  const id=editing.id;rejs=rejs.filter(x=>x.id!==id);editing=null;renderAll();show('hist');toast('Deleted');
+  if(store){try{await store.col.doc(id).delete()}catch(err){toast('Could not delete. Check your connection.')}}else saveLocal();
+});
+
+loadLocal();sortR();renderHome();
+
+(async()=>{
+  try{
+    if(typeof claude==='undefined'||!claude.use){note('Saved on this device only');return}
+    const db=await claude.use('db'),user=await claude.use('user');
+    const uid=user&&await user.id();
+    if(!db||!uid){note('Saved on this device only');return}
+    const main=db.doc('data/users/'+uid+'/main'),col=main.collection('rejections');
+    store={main,col};rejs=[];custom=[];renderHome();note('Loading your log');
+    timer=setTimeout(()=>note("Can't reach your saved log yet"),10000);
+    col.onSnapshot(s=>{
+      if(!s.metadata.fromCache){clearTimeout(timer);note('')}
+      rejs=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,date:typeof x.date==='string'?x.date:iso(new Date()),note:typeof x.note==='string'?x.note:'',createdAt:+x.createdAt||0}});
+      sortR();renderAll();
+    },()=>{clearTimeout(timer);note('Could not load your log')});
+    main.onSnapshot(s=>{const q=s.exists&&s.data().quotes;custom=Array.isArray(q)?q.filter(x=>typeof x==='string'):[]},()=>{});
+  }catch(e){note('Saved on this device only')}
+})();
+}
+</script>
+</body>
+</html>
