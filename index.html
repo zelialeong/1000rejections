@@ -44,7 +44,6 @@ textarea{resize:vertical;min-height:96px}
 .stack{display:grid;gap:10px}
 .back{appearance:none;border:0;background:none;color:var(--ink);font:700 15px Archivo,sans-serif;padding:10px 0;min-height:44px;cursor:pointer;align-self:flex-start}
 .logged{font-weight:900;color:var(--red);font-size:15px;margin-top:22px}
-.mile{margin-top:10px;padding:14px 16px;border-radius:16px;background:var(--red);color:#fff;font-weight:900;font-size:20px;line-height:1.2}
 .quote{font-weight:700;font-size:clamp(26px,7.4vw,34px);line-height:1.18;letter-spacing:-.015em;margin:26px 0 8px;white-space:pre-line;text-wrap:pretty}
 .quote::before{content:"\201C";display:block;font-weight:900;font-size:72px;line-height:.6;color:var(--red);margin-bottom:6px}
 .addq{border-top:2px solid var(--line);padding-top:14px;margin-top:8px}
@@ -85,10 +84,9 @@ textarea{resize:vertical;min-height:96px}
 
 <section class="view" id="quoteV" hidden>
   <div class="logged" id="logged">No #1 logged</div>
-  <div class="mile" id="mile" hidden></div>
   <div class="quote" id="quote"></div>
   <div class="spacer"></div>
-  <button class="btn" data-go="home">Back to chasing</button>
+  <button class="btn" data-go="home">LFG!!</button>
   <button class="link" id="addQBtn">Add your own quote</button>
   <form class="addq" id="addQ" hidden>
     <div class="field"><label for="qText">Your quote</label><textarea id="qText" maxlength="400" required></textarea></div>
@@ -127,7 +125,6 @@ const BUILT=[
 "You're only rejected by the things that aren't meant for you.",
 "A girl tried to get rejected 1000 times in 2025 and ended up cast in plays, winning pageants, landing paid brand deals and appearing in commercials. Chase rejection to the point of accidental success."
 ];
-const MILES={1:"Your first no. The chase is on.",10:"10 no's. You're officially chasing.",25:"25 no's down.",50:"50 no's. Halfway to 100.",100:"100 no's. Triple digits.",250:"250 no's. A quarter of the way.",500:"500 no's. Halfway there.",750:"750 no's. The home stretch.",1000:"1000 no's. You did it."};
 const $=id=>document.getElementById(id);
 let rejs=[],custom=[],store=null,editing=null,lastQ=-1,delArm=false,timer=0;
 
@@ -174,7 +171,6 @@ function showQuote(n){
   do{i=Math.floor(Math.random()*pool.length)}while(pool.length>1&&i===lastQ);
   lastQ=i;
   $('logged').textContent='No #'+n+' logged';
-  $('mile').hidden=!MILES[n];$('mile').textContent=MILES[n]||'';
   $('quote').textContent=pool[i];
   $('addQ').hidden=true;$('addQBtn').hidden=false;
   show('quoteV');
